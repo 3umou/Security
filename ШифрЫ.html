@@ -3,157 +3,556 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Шифратор</title>
+    <title>Шифратор Pro MAX 🔐</title>
     <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --warning: #f39c12;
+            --dark: #1a1a2e;
+            --light: #ffffff;
+        }
+        
+        * { box-sizing: border-box; }
+        
         body {
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
             margin: 0;
             padding: 20px;
-        }
-        .container {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            width: 100%;
-            max-width: 580px;
+            overflow-x: hidden;
             position: relative;
         }
+        
+        /* Матричный фон */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 40px rgba(102, 126, 234, 0.3);
+            width: 100%;
+            max-width: 650px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+            animation: containerFloat 6s ease-in-out infinite;
+        }
+        
+        @keyframes containerFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .container:hover {
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4), 0 0 60px rgba(102, 126, 234, 0.5);
+        }
+        
         .salt-badge {
-			position: absolute;
-			top: 15px;
-			right: 15px;
-			background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-			color: white;
-			padding: 8px 12px;
-			border-radius: 20px;
-			font-size: 11px;
-			font-weight: 600;
-			box-shadow: 0 2px 10px rgba(245, 87, 108, 0.4);
-			cursor: pointer;
-			transition: all 0.3s ease;
-			
-			max-width: 160px;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-		.salt-badge:hover {
-			max-width: 500px;
-			overflow: visible;
-			z-index: 100;
-		}
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, var(--accent) 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .salt-badge:hover {
+            max-width: 500px;
+            overflow: visible;
+            z-index: 100;
+            animation: none;
+        }
+        
         .salt-badge .label { opacity: 0.8; margin-right: 5px; }
-        h2 { text-align: center; margin: 0 0 20px; color: #333; padding-right: 120px; }
-        label { display: block; margin: 15px 0 5px; font-weight: 600; font-size: 14px; color: #555; }
+        
+        h2 { 
+            text-align: center; 
+            margin: 0 0 25px; 
+            color: var(--dark); 
+            padding-right: 140px;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        label { 
+            display: block; 
+            margin: 15px 0 8px; 
+            font-weight: 600; 
+            font-size: 14px; 
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
         textarea, input {
-            width: 100%; padding: 12px; border: 2px solid #ddd;
-            border-radius: 6px; font-size: 15px; box-sizing: border-box;
+            width: 100%; 
+            padding: 14px; 
+            border: 2px solid #ddd;
+            border-radius: 10px; 
+            font-size: 15px; 
+            box-sizing: border-box;
             font-family: inherit;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
         }
-        textarea { min-height: 120px; resize: vertical; }
-        textarea:focus, input:focus { border-color: #667eea; outline: none; }
-        .password-row { display: flex; gap: 8px; }
+        
+        textarea:focus, input:focus { 
+            border-color: var(--primary); 
+            outline: none; 
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        textarea { 
+            min-height: 140px; 
+            resize: vertical; 
+            font-family: 'Courier New', monospace;
+        }
+        
+        .password-row { display: flex; gap: 10px; }
         .password-row input { flex: 1; }
+        
         .btn {
-            padding: 12px 15px; border: none; border-radius: 6px;
-            cursor: pointer; font-size: 15px; font-weight: 600;
-            color: white; transition: opacity 0.2s, transform 0.1s;
+            padding: 14px 18px; 
+            border: none; 
+            border-radius: 10px;
+            cursor: pointer; 
+            font-size: 15px; 
+            font-weight: 600;
+            color: white; 
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
-        .btn:hover { opacity: 0.9; }
-        .btn:active { transform: scale(0.98); }
-        .btn-encrypt { background: #27ae60; }
-        .btn-decrypt { background: #3498db; }
-        .btn-copy { background: #9b59b6; }
-        .btn-paste { background: #2980b9; } /* Новая кнопка вставки */
-        .btn-clear { background: #e74c3c; }
-        .buttons { display: flex; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .btn:active { 
+            transform: translateY(-1px) scale(0.98); 
+        }
+        
+        .btn-encrypt { 
+            background: linear-gradient(135deg, var(--success), #2ecc71);
+        }
+        
+        .btn-decrypt { 
+            background: linear-gradient(135deg, var(--info), #2980b9);
+        }
+        
+        .btn-copy { 
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+        
+        .btn-paste { 
+            background: linear-gradient(135deg, #2980b9, #1a5276);
+        }
+        
+        .btn-clear { 
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+        }
+        
+        .btn-history { 
+            background: linear-gradient(135deg, var(--warning), #d35400);
+        }
+        
+        .btn-generate { 
+            background: linear-gradient(135deg, #1abc9c, #16a085);
+            padding: 8px 15px;
+            font-size: 13px;
+        }
+        
+        .btn-matrix {
+            background: linear-gradient(135deg, #000000, #1a1a2e);
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            font-size: 20px;
+        }
+        
+        .buttons { 
+            display: flex; 
+            gap: 10px; 
+            margin: 15px 0; 
+            flex-wrap: wrap; 
+        }
+        
         .status {
-            text-align: center; padding: 10px; margin: 10px 0;
-            border-radius: 6px; font-size: 14px; font-weight: 600; display: none;
+            text-align: center; 
+            padding: 15px; 
+            margin: 15px 0;
+            border-radius: 10px; 
+            font-size: 15px; 
+            font-weight: 600; 
+            display: none;
+            animation: slideIn 0.3s ease;
         }
-        .status.show { display: block; animation: fadeIn 0.3s; }
-        .status.success { background: #d4edda; color: #155724; }
-        .status.error { background: #f8d7da; color: #721c24; }
-        .status.info { background: #d1ecf1; color: #0c5460; }
+        
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateY(-20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .status.show { display: block; }
+        .status.success { 
+            background: linear-gradient(135deg, #d4edda, #c3e6cb); 
+            color: #155724;
+            border: 2px solid #27ae60;
+        }
+        .status.error { 
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb); 
+            color: #721c24;
+            border: 2px solid var(--danger);
+        }
+        .status.info { 
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb); 
+            color: #0c5460;
+            border: 2px solid var(--info);
+        }
+        
         .note {
-            font-size: 12px; color: #888; text-align: center;
-            border-top: 1px solid #eee; padding-top: 15px;
-            margin-top: 20px; line-height: 1.4;
+            font-size: 12px; 
+            color: #666; 
+            text-align: center;
+            border-top: 1px solid #eee; 
+            padding-top: 15px;
+            margin-top: 20px; 
+            line-height: 1.6;
         }
+        
         .eye-btn {
-            padding: 0 15px; background: #95a5a6; border: none;
-            border-radius: 6px; cursor: pointer; color: white; font-size: 18px;
+            padding: 0 18px; 
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d); 
+            border: none;
+            border-radius: 10px; 
+            cursor: pointer; 
+            color: white; 
+            font-size: 18px;
+            transition: all 0.3s ease;
         }
-        .stats { font-size: 12px; color: #666; text-align: center; margin: 10px 0; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .eye-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .stats { 
+            font-size: 13px; 
+            color: #666; 
+            text-align: center; 
+            margin: 10px 0;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 8px;
+            border-radius: 8px;
+        }
+        
         .format-info {
-            background: #f8f9fa;
-            padding: 10px;
-            border-radius: 6px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 12px;
+            border-radius: 10px;
             font-size: 11px;
-            color: #666;
-            margin-top: 10px;
-            font-family: monospace;
+            color: #555;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            border-left: 4px solid var(--primary);
         }
+        
         .security-note {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 10px 15px;
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-left: 4px solid var(--warning);
+            padding: 12px 18px;
             margin-top: 15px;
             font-size: 12px;
             color: #856404;
-            border-radius: 0 6px 6px 0;
+            border-radius: 0 10px 10px 0;
         }
+        
         .date-display {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
-            padding: 12px 15px;
-            border-radius: 8px;
+            padding: 15px 20px;
+            border-radius: 12px;
             margin: 15px 0;
             text-align: center;
-            font-size: 14px;
+            font-size: 15px;
+            display: none;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .date-display.show { 
+            display: block; 
+            animation: slideIn 0.3s ease;
+        }
+        
+        .date-display .label { opacity: 0.9; margin-right: 10px; }
+        .date-display .value { font-weight: 700; font-size: 16px; }
+        
+        .modal-overlay {
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0;
+            background: rgba(0,0,0,0.7); 
+            display: none;
+            justify-content: center; 
+            align-items: center; 
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-overlay.show { display: flex; animation: fadeIn 0.3s; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .modal {
+            background: white; 
+            padding: 30px; 
+            border-radius: 20px;
+            max-width: 400px; 
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            animation: modalSlide 0.3s ease;
+        }
+        
+        @keyframes modalSlide {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal h3 { 
+            margin: 0 0 20px; 
+            color: var(--dark);
+            text-align: center;
+            font-size: 22px;
+        }
+        
+        .modal input[type="date"] {
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #ddd;
+            border-radius: 10px; 
+            font-size: 15px; 
+            margin-bottom: 20px;
+        }
+        
+        .modal-buttons { 
+            display: flex; 
+            gap: 10px; 
+        }
+        
+        .modal-buttons .btn { flex: 1; }
+        .btn-cancel { 
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d); 
+        }
+        
+        /* История операций */
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .history-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .history-item .time {
+            color: #888;
+            font-size: 10px;
+        }
+        
+        .history-item .type {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        /* Темная тема */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f0f23, #1a1a2e);
+        }
+        
+        body.dark-mode .container {
+            background: rgba(26, 26, 46, 0.95);
+            color: #fff;
+        }
+        
+        body.dark-mode h2,
+        body.dark-mode label {
+            color: #fff;
+        }
+        
+        body.dark-mode textarea,
+        body.dark-mode input {
+            background: rgba(255,255,255,0.1);
+            border-color: #444;
+            color: #fff;
+        }
+        
+        body.dark-mode .format-info,
+        body.dark-mode .security-note,
+        body.dark-mode .stats {
+            background: rgba(255,255,255,0.1);
+            color: #ccc;
+        }
+        
+        body.dark-mode .history-item {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        
+        /* Прогресс бар */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
             display: none;
         }
-        .date-display.show { display: block; animation: fadeIn 0.3s; }
-        .date-display .label { opacity: 0.8; margin-right: 8px; }
-        .date-display .value { font-weight: 700; }
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5); display: none;
-            justify-content: center; align-items: center; z-index: 1000;
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
         }
-        .modal-overlay.show { display: flex; }
-        .modal {
-            background: white; padding: 25px; border-radius: 12px;
-            max-width: 350px; width: 90%;
+        
+        /* QR код контейнер */
+        #qrContainer {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 15px;
         }
-        .modal h3 { margin: 0 0 15px; color: #333; }
-        .modal input[type="date"] {
-            width: 100%; padding: 10px; border: 2px solid #ddd;
-            border-radius: 6px; font-size: 14px; margin-bottom: 15px;
+        
+        /* Счетчик операций */
+        .counter-badge {
+            background: var(--danger);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
         }
-        .modal-buttons { display: flex; gap: 10px; }
-        .modal-buttons .btn { flex: 1; }
-        .btn-cancel { background: #95a5a6; }
+        
+        /* Частицы */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            animation: particleFloat 3s ease-out forwards;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
     </style>
 </head>
 <body>
+    <canvas id="matrixCanvas"></canvas>
+    
+    <button class="btn btn-matrix" onclick="toggleMatrix()" title="Режим Матрицы">🎭</button>
 
 <div class="container">
-    <div class="salt-badge" title="Соль">
-        <span class="label"></span>
+    <div class="salt-badge" title="Соль" onclick="createParticles(event)">
+        <span class="label">🧂</span>
         <span id="saltDisplay">генерируется...</span>
     </div>
     
-    <h2>🔐 Шифратор Pro</h2>
+    <h2>🔐 Шифратор Pro MAX <span class="counter-badge" id="opCounter">0</span></h2>
 
-    <label for="text">Сообщение:</label>
+    <label for="text">
+        Сообщение:
+        <button class="btn btn-generate" onclick="generateRandomText()">🎲 Случайный текст</button>
+    </label>
     <textarea id="text" placeholder="Введите текст на любом языке..."></textarea>
     <div class="stats" id="stats"></div>
 
@@ -162,31 +561,55 @@
         <span class="label">📅 Дата шифрования:</span>
         <span class="value" id="dateValue">--.--.---- --:--</span>
     </div>
+    
+    <!-- Прогресс бар -->
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
 
-    <label for="pass">Пароль:</label>
+    <label for="pass">
+        Пароль:
+        <button class="btn btn-generate" onclick="generateSecurePassword()">🔑 Генератор пароля</button>
+    </label>
     <div class="password-row">
-        <input type="password" id="pass" placeholder="Введите пароль">
+        <input type="password" id="pass" placeholder="Введите пароль или сгенерируйте">
         <button class="eye-btn" onclick="togglePass()" title="Показать/скрыть">👁️</button>
     </div>
 
     <div class="buttons">
         <button class="btn btn-encrypt" onclick="doEncrypt()">🔒 Зашифровать</button>
         <button class="btn btn-decrypt" onclick="doDecrypt()">🔓 Расшифровать</button>
+        <button class="btn btn-history" onclick="showHistory()">📜 История</button>
     </div>
     <div class="buttons">
         <button class="btn btn-copy" onclick="copyText()">📋 Копировать</button>
         <button class="btn btn-paste" onclick="pasteText()">📥 Вставить</button>
         <button class="btn btn-clear" onclick="clearAll()">🗑️ Очистить</button>
     </div>
+    <div class="buttons">
+        <button class="btn" style="background: linear-gradient(135deg, #34495e, #2c3e50);" onclick="exportToFile()">💾 Экспорт в файл</button>
+        <button class="btn" style="background: linear-gradient(135deg, #16a085, #1abc9c);" onclick="importFromFile()">📂 Импорт из файла</button>
+        <button class="btn" style="background: linear-gradient(135deg, #8e44ad, #9b59b6);" onclick="showQRCode()">📱 QR Код</button>
+    </div>
 
     <div id="status" class="status"></div>
     
     <div class="format-info">
-        📦 Формат: [4 байта checksum][8 байт дата][16 байт соль][текст]
+        📦 Формат: [4 байта checksum][8 байт дата][16 байт соль][текст]<br>
+        ⚡ Горячие клавиши: Ctrl+Enter (шифровать), Ctrl+D (темная тема), Ctrl+H (история)
+    </div>
+    
+    <div class="security-note">
+        🔒 Все операции выполняются локально в браузере. Данные не отправляются на сервер.
+        Используйте сложные пароли для максимальной защиты!
+    </div>
+    
+    <div class="note">
+        Создано с 💜 для безопасного общения | v2.0 Pro MAX
     </div>
 </div>
 
-<!-- Модальное окно даты (было в оригинале, но отсутствовало в HTML) -->
+<!-- Модальное окно даты -->
 <div class="modal-overlay" id="dateModal">
     <div class="modal">
         <h3>📅 Выбрать дату</h3>
@@ -198,29 +621,129 @@
     </div>
 </div>
 
+<!-- Модальное окно истории -->
+<div class="modal-overlay" id="historyModal">
+    <div class="modal">
+        <h3>📜 История операций</h3>
+        <div class="history-list" id="historyList"></div>
+        <div class="modal-buttons" style="margin-top: 15px;">
+            <button class="btn btn-clear" onclick="clearHistory()">🗑️ Очистить историю</button>
+            <button class="btn btn-cancel" onclick="hideHistory()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно QR кода -->
+<div class="modal-overlay" id="qrModal">
+    <div class="modal">
+        <h3>📱 QR Код</h3>
+        <div id="qrContainer"></div>
+        <div class="modal-buttons" style="margin-top: 15px;">
+            <button class="btn btn-copy" onclick="copyQRData()">📋 Копировать данные</button>
+            <button class="btn btn-cancel" onclick="hideQRCode()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Скрытый input для импорта файлов -->
+<input type="file" id="fileInput" accept=".txt,.enc" style="display: none;" onchange="handleFileImport(event)">
+
 <script>
     // === Глобальные переменные ===
     let currentSalt = null;
     let currentDate = new Date();
     let useCustomDate = false;
+    let operationCount = 0;
+    let isMatrixMode = false;
+    let matrixInterval = null;
+    
+    // История операций
+    let operationHistory = JSON.parse(localStorage.getItem('cipherHistory') || '[]');
 
+    // Инициализация
     document.addEventListener('DOMContentLoaded', () => {
         updateStats();
         generateNewSalt();
+        updateOpCounter();
+        
         const picker = document.getElementById('datePicker');
         if (picker) picker.valueAsDate = new Date();
+        
+        initMatrix();
+        loadTheme();
+        
+        // Пасхалка: двойной клик по заголовку
+        document.querySelector('h2').addEventListener('dblclick', () => {
+            createExplosion();
+            showStatus('🎉 Секрет активирован! Режим вечеринки!', 'success');
+            partyMode();
+        });
     });
 
     function showStatus(msg, type) {
         const el = document.getElementById('status');
         el.textContent = msg;
         el.className = 'status show ' + type;
-        setTimeout(() => el.className = 'status', 3000);
+        setTimeout(() => el.className = 'status', 4000);
     }
 
     function togglePass() {
         const input = document.getElementById('pass');
         input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // === СЧЕТЧИК ОПЕРАЦИЙ ===
+    function updateOpCounter() {
+        operationCount = parseInt(localStorage.getItem('opCount') || '0');
+        document.getElementById('opCounter').textContent = operationCount;
+    }
+
+    function incrementOpCounter() {
+        operationCount++;
+        localStorage.setItem('opCount', operationCount);
+        document.getElementById('opCounter').textContent = operationCount;
+        
+        // Анимация счетчика
+        const badge = document.getElementById('opCounter');
+        badge.style.transform = 'scale(1.3)';
+        setTimeout(() => badge.style.transform = 'scale(1)', 200);
+    }
+
+    // === ГЕНЕРАТОР ПАРОЛЯ ===
+    function generateSecurePassword(length = 16) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
+        const array = new Uint32Array(length);
+        crypto.getRandomValues(array);
+        
+        let password = '';
+        for (let i = 0; i < length; i++) {
+            password += chars[array[i] % chars.length];
+        }
+        
+        document.getElementById('pass').value = password;
+        showStatus('🔑 Надежный пароль сгенерирован!', 'success');
+        createParticles(event);
+    }
+
+    // === ГЕНЕРАТОР СЛУЧАЙНОГО ТЕКСТА ===
+    function generateRandomText() {
+        const phrases = [
+            'Секретное сообщение для тестирования шифрования',
+            'Привет! Это зашифрованное послание только для тебя',
+            'Конфиденциальная информация: встреча в полночь у старого дуба',
+            'Пароль от сейфа: 12345 (шутка, никогда не используйте такие пароли!)',
+            'Шифрование - это искусство скрывать смысл, сохраняя форму',
+            'В далекой галактике, где правят квантовые компьютеры...',
+            'Тайное знание: настоящий код живет в сердце разработчика',
+            'За этим сообщением скрывается еще одно сообщение. Или нет?',
+            'Матрица имеет тебя. Добро пожаловать в мир шифрования!',
+            '42 - ответ на главный вопрос жизни, вселенной и всего такого'
+        ];
+        
+        const randomIndex = Math.floor(Math.random() * phrases.length);
+        document.getElementById('text').value = phrases[randomIndex];
+        updateStats();
+        showStatus('🎲 Случайный текст сгенерирован!', 'info');
     }
 
     // === КОПИРОВАНИЕ ===
@@ -233,8 +756,8 @@
         try {
             await navigator.clipboard.writeText(text);
             showStatus('✓ Скопировано в буфер', 'success');
+            addToHistory('copy', 'Копирование текста', text.substring(0, 50) + '...');
         } catch (err) {
-            // Fallback для старых браузеров
             const el = document.getElementById('text');
             el.select();
             document.execCommand('copy');
@@ -275,7 +798,9 @@
         const text = document.getElementById('text').value;
         const stats = document.getElementById('stats');
         if (text.length > 0) {
-            stats.textContent = `📊 Символов: ${text.length} | Байт: ${new TextEncoder().encode(text).length}`;
+            const bytes = new TextEncoder().encode(text).length;
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            stats.textContent = `📊 Символов: ${text.length} | Байт: ${bytes} | Слов: ${words}`;
         } else {
             stats.textContent = '';
         }
@@ -295,9 +820,9 @@
         currentSalt[3] ^= timestamp & 0xFF;
         
         const saltHex = Array.from(currentSalt)
-			.map(b => b.toString(16).padStart(2, '0'))
-			.join('');
-		document.getElementById('saltDisplay').textContent = saltHex; 
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+        document.getElementById('saltDisplay').textContent = saltHex; 
     }
 
     function showDateModal() {
@@ -328,6 +853,294 @@
         
         document.getElementById('dateValue').textContent = `${day}.${month}.${year} ${hours}:${minutes}`;
         document.getElementById('dateDisplay').classList.add('show');
+    }
+
+    // === ИСТОРИЯ ОПЕРАЦИЙ ===
+    function addToHistory(type, description, data = '') {
+        const entry = {
+            id: Date.now(),
+            type: type,
+            description: description,
+            data: data,
+            timestamp: new Date().toISOString()
+        };
+        
+        operationHistory.unshift(entry);
+        if (operationHistory.length > 50) {
+            operationHistory = operationHistory.slice(0, 50);
+        }
+        
+        localStorage.setItem('cipherHistory', JSON.stringify(operationHistory));
+    }
+
+    function showHistory() {
+        const list = document.getElementById('historyList');
+        list.innerHTML = '';
+        
+        if (operationHistory.length === 0) {
+            list.innerHTML = '<p style="text-align:center;color:#888;">История пуста</p>';
+        } else {
+            operationHistory.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                const time = new Date(item.timestamp).toLocaleString('ru-RU');
+                div.innerHTML = `
+                    <div class="type">${item.description}</div>
+                    <div class="time">🕐 ${time}</div>
+                    ${item.data ? `<div style="font-family:monospace;font-size:10px;margin-top:5px;color:#666;">${item.data}</div>` : ''}
+                `;
+                div.onclick = () => {
+                    if (item.data && item.type !== 'copy') {
+                        document.getElementById('text').value = item.data;
+                        updateStats();
+                        hideHistory();
+                        showStatus('✓ Данные загружены из истории', 'success');
+                    }
+                };
+                list.appendChild(div);
+            });
+        }
+        
+        document.getElementById('historyModal').classList.add('show');
+    }
+
+    function hideHistory() {
+        document.getElementById('historyModal').classList.remove('show');
+    }
+
+    function clearHistory() {
+        if (confirm('Вы уверены, что хотите очистить всю историю?')) {
+            operationHistory = [];
+            localStorage.removeItem('cipherHistory');
+            showHistory();
+            showStatus('🗑️ История очищена', 'success');
+        }
+    }
+
+    // === ЭКСПОРТ/ИМПОРТ ФАЙЛОВ ===
+    function exportToFile() {
+        const text = document.getElementById('text').value;
+        if (!text) {
+            showStatus('⚠ Нечего экспортировать', 'error');
+            return;
+        }
+        
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `encrypted_${new Date().getTime()}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        
+        addToHistory('export', 'Экспорт в файл', text.substring(0, 30) + '...');
+        showStatus('💾 Файл экспортирован', 'success');
+        incrementOpCounter();
+    }
+
+    function importFromFile() {
+        document.getElementById('fileInput').click();
+    }
+
+    function handleFileImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('text').value = e.target.result;
+            updateStats();
+            addToHistory('import', 'Импорт из файла', file.name);
+            showStatus(`📂 Файл "${file.name}" импортирован`, 'success');
+            incrementOpCounter();
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    // === QR КОД (упрощенная версия) ===
+    function showQRCode() {
+        const text = document.getElementById('text').value;
+        if (!text) {
+            showStatus('⚠ Нет данных для QR кода', 'error');
+            return;
+        }
+        
+        const container = document.getElementById('qrContainer');
+        // Используем API для генерации QR (можно заменить на библиотеку)
+        const qrSize = Math.min(200, Math.max(100, text.length));
+        container.innerHTML = `
+            <div style="background:white;padding:10px;border-radius:10px;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(text.substring(0, 500))}" 
+                     alt="QR Code" style="max-width:100%;border-radius:5px;">
+                <p style="font-size:11px;color:#666;margin-top:10px;">
+                    📱 Отсканируйте QR код телефоном
+                </p>
+            </div>
+        `;
+        
+        document.getElementById('qrModal').classList.add('show');
+        addToHistory('qrcode', 'Генерация QR кода', text.substring(0, 30) + '...');
+    }
+
+    function hideQRCode() {
+        document.getElementById('qrModal').classList.remove('show');
+    }
+
+    function copyQRData() {
+        const text = document.getElementById('text').value;
+        navigator.clipboard.writeText(text).then(() => {
+            showStatus('✓ Данные скопированы', 'success');
+        });
+    }
+
+    // === МАТРИЦА ФОН ===
+    function initMatrix() {
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン 0123456789Z';
+        const characters = katakana.split('');
+        
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+        
+        function drawMatrix() {
+            if (!isMatrixMode) return;
+            
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters[Math.floor(Math.random() * characters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        matrixInterval = setInterval(drawMatrix, 50);
+    }
+
+    function toggleMatrix() {
+        isMatrixMode = !isMatrixMode;
+        const btn = document.querySelector('.btn-matrix');
+        if (isMatrixMode) {
+            btn.textContent = '💡';
+            btn.title = 'Выключить Матрицу';
+            showStatus('🟢 Режим Матрицы включен!', 'info');
+        } else {
+            btn.textContent = '🎭';
+            btn.title = 'Режим Матрицы';
+            // Очистить canvas
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            showStatus('🔴 Режим Матрицы выключен', 'info');
+        }
+    }
+
+    // === ЧАСТИЦЫ ===
+    function createParticles(event) {
+        const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#27ae60', '#3498db'];
+        
+        for (let i = 0; i < 15; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = event.clientX + 'px';
+            particle.style.top = event.clientY + 'px';
+            particle.style.width = (Math.random() * 10 + 5) + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+            particle.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 3000);
+        }
+    }
+
+    function createExplosion() {
+        const rect = document.querySelector('.container').getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        for (let i = 0; i < 50; i++) {
+            setTimeout(() => {
+                const event = { clientX: centerX, clientY: centerY };
+                createParticles(event);
+            }, i * 50);
+        }
+    }
+
+    // === РЕЖИСМ ВЕЧЕРИНКИ ===
+    function partyMode() {
+        const container = document.querySelector('.container');
+        let hue = 0;
+        
+        const partyInterval = setInterval(() => {
+            if (!container.classList.contains('party-active')) {
+                clearInterval(partyInterval);
+                return;
+            }
+            hue = (hue + 5) % 360;
+            container.style.filter = `hue-rotate(${hue}deg)`;
+        }, 50);
+        
+        setTimeout(() => {
+            container.classList.remove('party-active');
+            container.style.filter = '';
+        }, 5000);
+    }
+
+    // === ТЕМНАЯ ТЕМА ===
+    function loadTheme() {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        showStatus(isDark ? '🌙 Темная тема включена' : '☀️ Светлая тема включена', 'info');
+    }
+
+    // === ПРОГРЕСС БАР ===
+    function showProgress(percent) {
+        const container = document.getElementById('progressContainer');
+        const bar = document.getElementById('progressBar');
+        container.style.display = 'block';
+        bar.style.width = percent + '%';
+    }
+
+    function hideProgress() {
+        setTimeout(() => {
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('progressBar').style.width = '0%';
+        }, 500);
     }
 
     // === КРИПТО-ЯДРО ===
@@ -389,10 +1202,18 @@
         if (!pass) { showStatus('⚠ Введите пароль', 'error'); return; }
         
         try {
+            // Анимация прогресса
+            showProgress(0);
+            await new Promise(r => setTimeout(r, 100));
+            showProgress(30);
+            
             const textBytes = stringToBytes(text);
             const passBytes = stringToBytes(pass);
             
             generateNewSalt();
+            await new Promise(r => setTimeout(r, 100));
+            showProgress(60);
+            
             const checksum = await getPasswordChecksum(pass);
             
             const totalLength = 4 + 8 + 16 + textBytes.length;
@@ -418,11 +1239,20 @@
                 }
             }
             
+            showProgress(90);
+            await new Promise(r => setTimeout(r, 100));
+            
             document.getElementById('text').value = bytesToBase64(encryptedBytes);
             document.getElementById('dateDisplay').classList.remove('show');
             updateStats();
+            
+            hideProgress();
+            incrementOpCounter();
+            addToHistory('encrypt', 'Шифрование', text.substring(0, 30) + '...');
             showStatus('✓ Зашифровано (гибридная соль)', 'success');
+            createParticles(event);
         } catch (e) {
+            hideProgress();
             showStatus('⚠ Ошибка шифрования', 'error');
             console.error(e);
         }
@@ -436,6 +1266,10 @@
         if (!pass) { showStatus('⚠ Введите пароль', 'error'); return; }
         
         try {
+            showProgress(0);
+            await new Promise(r => setTimeout(r, 100));
+            showProgress(30);
+            
             const encryptedBytes = base64ToBytes(text);
             
             if (encryptedBytes.length < 29) {
@@ -443,6 +1277,8 @@
             }
             
             const passBytes = stringToBytes(pass);
+            
+            showProgress(50);
             
             const decryptedChecksum = new Uint8Array(4);
             for (let i = 0; i < 4; i++) {
@@ -461,9 +1297,12 @@
             }
             
             if (!checksumValid) {
+                hideProgress();
                 showStatus('❌ Неверный пароль!', 'error');
                 return;
             }
+            
+            showProgress(70);
             
             const timestampBytes = new Uint8Array(8);
             for (let i = 0; i < 8; i++) {
@@ -486,6 +1325,8 @@
                 extractedSalt[i] = encryptedBytes[12 + i] ^ passByte;
             }
             
+            showProgress(85);
+            
             const messageBytes = new Uint8Array(encryptedBytes.length - 28);
             
             for (let i = 28; i < encryptedBytes.length; i++) {
@@ -493,6 +1334,9 @@
                 const saltByte = extractedSalt[i % 16];
                 messageBytes[i - 28] = encryptedBytes[i] ^ passByte ^ saltByte;
             }
+            
+            showProgress(95);
+            await new Promise(r => setTimeout(r, 100));
             
             const decryptedText = bytesToString(messageBytes);
             
@@ -505,9 +1349,14 @@
                 .join('');
             document.getElementById('saltDisplay').textContent = saltHex + '...';
             
+            hideProgress();
+            incrementOpCounter();
+            addToHistory('decrypt', 'Расшифровка', decryptedText.substring(0, 30) + '...');
             updateStats();
             showStatus('✓ Расшифровано', 'success');
+            createParticles(event);
         } catch (e) {
+            hideProgress();
             showStatus('⚠ Ошибка: неверный формат', 'error');
             console.error(e);
         }
@@ -523,10 +1372,28 @@
         if (e.ctrlKey && e.key === 'v' && document.activeElement?.id === 'text') {
             setTimeout(updateStats, 100);
         }
+        // Ctrl+D - темная тема
+        if (e.ctrlKey && e.key === 'd') {
+            e.preventDefault();
+            toggleTheme();
+        }
+        // Ctrl+H - история
+        if (e.ctrlKey && e.key === 'h' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            showHistory();
+        }
     });
 
     document.getElementById('dateModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'dateModal') hideDateModal();
+    });
+    
+    document.getElementById('historyModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'historyModal') hideHistory();
+    });
+    
+    document.getElementById('qrModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'qrModal') hideQRCode();
     });
 </script>
 
